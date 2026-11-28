@@ -151,3 +151,45 @@ if (scheduled.length === 0) {
   [...scheduled].reverse().forEach((p) => console.log('  • ' + fmtDate(p.publishAt) + '  ' + p.title));
 }
 console.log('');
+
+// ── 4. Έλεγχος ουράς: κενές Τετάρτες + απόθεμα ───────────────
+// Τρέχει και στο GitHub Action κάθε Τετάρτη. Αν βρει πρόβλημα, το run
+// βγαίνει "failed" και το GitHub στέλνει email. Το sitemap έχει ήδη γραφτεί.
+const MIN_STOCK = 2; // κάτω από 2 άρθρα στην ουρά = ειδοποίηση (μία εβδομάδα πριν αδειάσει)
+const DAY_MS = 864e5;
+const athensDay = (d) => new Date(d).toLocaleDateString('en-CA', { timeZone: 'Europe/Athens' });
+const athensWeekday = (d) =>
+  new Date(d).toLocaleDateString('en-US', { timeZone: 'Europe/Athens', weekday: 'short' });
+
+const taken = new Set(posts.map((p) => athensDay(p.publishAt)));
+const problems = [];
+
+// α) Προγραμματισμένα άρθρα που δεν πέφτουν Τετάρτη
+scheduled
+  .filter((p) => athensWeekday(p.publishAt) !== 'Wed')
+  .forEach((p) => problems.push(`Δεν είναι Τετάρτη: ${athensDay(p.publishAt)}  ${p.title}`));
+
+// β) Κενές Τετάρτες από σήμερα ως το τελευταίο προγραμματισμένο άρθρο
+if (scheduled.length) {
+  const lastDay = athensDay(scheduled[0].publishAt);
+  let t = now.getTime();
+  while (athensWeekday(t) !== 'Wed') t += DAY_MS;
+  for (; athensDay(t) <= lastDay; t += 7 * DAY_MS) {
+    if (!taken.has(athensDay(t))) problems.push(`Κενή Τετάρτη: ${athensDay(t)}`);
+  }
+}
+
+// γ) Απόθεμα
+if (scheduled.length < MIN_STOCK) {
+  const last = scheduled.length ? `τελευταίο: ${athensDay(scheduled[0].publishAt)}` : 'κανένα';
+  problems.push(`Μένουν ${scheduled.length} άρθρα στην ουρά (${last}). Πρόσθεσε νέα στο posts.json.`);
+}
+
+if (problems.length) {
+  console.error(red('✖ Πρόβλημα στην ουρά δημοσίευσης:'));
+  problems.forEach((m) => console.error(red('  - ' + m)));
+  console.error('');
+  process.exitCode = 1;
+} else {
+  console.log(green(`✔ Ουρά χωρίς κενά (${scheduled.length} άρθρα, ως ${athensDay(scheduled[0].publishAt)}).\n`));
+}

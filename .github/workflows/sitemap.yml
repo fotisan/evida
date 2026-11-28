@@ -32,6 +32,7 @@ jobs:
         run: node build-blog.js
 
       - name: Commit sitemap if changed
+        if: always()
         run: |
           if git diff --quiet -- sitemap.xml; then
             echo "Sitemap unchanged, nothing to commit."
