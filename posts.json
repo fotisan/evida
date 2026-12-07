@@ -1,5 +1,16 @@
 [
   {
+    "id": "new-website-or-better-homepage",
+    "title": "Do You Need a New Website, or Just a Better Homepage?",
+    "excerpt": "Before you start over, look at the first screen. Most websites don't fail everywhere at once. Here's how to tell if you need a new site or just a better homepage.",
+    "tag": "First Impressions",
+    "publishAt": "2026-12-30T09:00:00+02:00",
+    "dateLabel": "December 2026",
+    "image": "blog-new-website-or-better-homepage.webp",
+    "imageAlt": "A website where only the homepage hero section has been redesigned and the rest stays the same",
+    "url": "new-website-or-better-homepage.html"
+  },
+  {
     "id": "template-website-looks-like-everyone-else",
     "title": "Why Your Template Website Looks Like Everyone Else's",
     "excerpt": "A template website can look polished and still say nothing about you. Here's why that costs you clients, and what it actually takes to be remembered.",
